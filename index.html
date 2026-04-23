@@ -12,6 +12,8 @@
         .card { display: none; }
         .card.active { display: block; }
         .btn-opt.selected { background-color: #1a73e8; color: white; }
+        /* Scrollable review area */
+        .review-area { max-height: 300px; overflow-y: auto; text-align: left; }
     </style>
 </head>
 <body class="p-8">
@@ -43,7 +45,14 @@
         <div id="card-results" class="card p-10 text-center">
             <div id="res-icon" class="mb-6"></div>
             <h2 id="res-score" class="text-6xl font-black mb-2"></h2>
-            <p id="res-msg" class="text-slate-500 mb-8 font-bold"></p>
+            <p id="res-msg" class="text-slate-500 mb-6 font-bold"></p>
+            
+            <!-- Missed Questions Review -->
+            <div id="review-container" class="hidden mb-8">
+                <h3 class="text-left font-bold text-red-600 uppercase text-xs mb-3 border-b pb-1">Review Missed Questions:</h3>
+                <div id="missed-list" class="review-area space-y-3 pr-2"></div>
+            </div>
+
             <button id="claim-badge" onclick="showBadge()" class="hidden w-full bg-emerald-600 text-white font-bold py-4 rounded-xl shadow-lg mb-4">CLAIM DIGITAL BADGE</button>
             <button onclick="location.reload()" class="w-full bg-slate-100 text-slate-500 py-3 rounded-xl font-bold">RETRY</button>
         </div>
@@ -130,12 +139,45 @@
             } else { finish(); }
         }
 
+        function prev() {
+            if (cur > 1) {
+                document.querySelectorAll('.card').forEach(c => c.classList.remove('active'));
+                cur--;
+                document.getElementById(`q-${cur}`).classList.add('active');
+                document.getElementById('next-btn').disabled = false;
+                document.getElementById('next-btn').classList.remove('opacity-50');
+            }
+        }
+
         function finish() {
-            let s = 0; qs.forEach((q, i) => { if(answers[i] === q.a) s++; });
+            let s = 0;
+            let missedHtml = "";
+            
+            qs.forEach((q, i) => { 
+                if(answers[i] === q.a) {
+                    s++; 
+                } else {
+                    // Logic to show missed questions
+                    missedHtml += `
+                        <div class="p-3 bg-red-50 border-l-4 border-red-500 rounded text-sm">
+                            <p class="font-bold text-slate-800 mb-1">${q.q.replace('____', '<span class="underline text-red-600">' + (q.o[answers[i]] || 'None') + '</span>')}</p>
+                            <p class="text-xs text-slate-500 italic">Correct: <strong>${q.o[q.a]}</strong></p>
+                        </div>
+                    `;
+                }
+            });
+
             const p = Math.round((s/qs.length)*100);
             document.getElementById('card-results').classList.add('active');
             document.getElementById('footer-nav').classList.add('hidden');
             document.getElementById('res-score').innerText = `${s}/20`;
+            
+            // Show missed list if any
+            if(missedHtml !== "") {
+                document.getElementById('review-container').classList.remove('hidden');
+                document.getElementById('missed-list').innerHTML = missedHtml;
+            }
+
             if(p >= 85) {
                 document.getElementById('claim-badge').classList.remove('hidden');
                 document.getElementById('res-msg').innerText = "SYSTEM ACCESS GRANTED: TECH MASTER.";
