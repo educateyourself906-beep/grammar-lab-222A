@@ -3,202 +3,150 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Grammar Assessment - Class 222A</title>
+    <title>Digital Grammar Assessment - April 24</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Playfair+Display:wght@700&display=swap');
-        body { font-family: 'Inter', sans-serif; background-color: #f1f5f9; }
-        .assessment-card { display: none; }
-        .assessment-card.active { display: block; animation: slideIn 0.3s ease-out; }
-        @keyframes slideIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-        .opt-btn.selected { background-color: #2563eb; color: white; border-color: #1e40af; }
-        #certificate { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.98); z-index: 1000; align-items: center; justify-content: center; padding: 20px; }
-        .cert-paper { background: white; padding: 30px; border: 12px double #1e293b; max-width: 550px; width: 100%; text-align: center; color: #1e293b; }
-        .review-scroll { max-height: 300px; overflow-y: auto; text-align: left; }
+        @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap');
+        body { font-family: 'Roboto', sans-serif; background-color: #f3f4f6; }
+        .card { display: none; }
+        .card.active { display: block; }
+        .btn-opt.selected { background-color: #1a73e8; color: white; }
     </style>
 </head>
-<body class="p-4 md:p-8">
+<body class="p-8">
 
-    <div id="assessment-container" class="max-w-md mx-auto bg-white rounded-3xl shadow-xl overflow-hidden border border-slate-200">
-        <div class="bg-blue-600 p-6 text-white text-center">
-            <h1 class="text-2xl font-black italic uppercase leading-none">Grammar Lab</h1>
-            <p class="text-[10px] uppercase font-bold tracking-widest opacity-70 mt-1">Comparatives & Superlatives | Class 222A</p>
-            <div class="mt-4 bg-blue-800 rounded-full h-2 w-full overflow-hidden">
-                <div id="progress-bar" class="bg-emerald-400 h-full w-0 transition-all duration-500"></div>
+    <div id="quiz" class="max-w-2xl mx-auto bg-white rounded-2xl shadow-2xl overflow-hidden">
+        
+        <!-- Header -->
+        <div class="bg-slate-800 p-8 text-white flex justify-between items-center">
+            <div>
+                <h1 class="text-2xl font-bold uppercase tracking-widest">Grammar & Tech</h1>
+                <p class="text-sm opacity-60">Final Assessment | April 24</p>
             </div>
+            <div id="timer" class="text-xl font-mono bg-slate-700 px-4 py-2 rounded">20:00</div>
         </div>
 
         <!-- Start Screen -->
-        <div id="card-start" class="assessment-card active p-8 text-center">
-            <i class="fas fa-spell-check text-6xl text-blue-100 mb-6"></i>
-            <h2 class="text-xl font-bold mb-4">Registration Required</h2>
-            <input type="text" id="student-name" placeholder="Full Name" class="w-full p-4 border-2 rounded-xl mb-6 text-center font-bold outline-none focus:border-blue-500">
-            <button onclick="startAssessment()" class="w-full bg-blue-600 text-white font-bold py-4 rounded-xl shadow-lg">START TEST</button>
+        <div id="card-start" class="card active p-10 text-center">
+            <div class="w-24 h-24 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                <i class="fas fa-user-gear text-4xl text-blue-600"></i>
+            </div>
+            <h2 class="text-2xl font-bold mb-4">Initialize Assessment</h2>
+            <input type="text" id="user-name" placeholder="Full Student Name" class="w-full p-4 border-2 rounded-xl mb-6 text-center text-lg focus:border-blue-500 outline-none">
+            <button onclick="startQuiz()" class="w-full bg-blue-600 text-white font-bold py-4 rounded-xl shadow-lg active:scale-95 transition">START MISSION</button>
         </div>
 
         <div id="question-space"></div>
 
-        <!-- Results Screen -->
-        <div id="card-results" class="assessment-card p-8 text-center">
-            <div id="result-icon" class="mb-6"></div>
-            <h2 class="text-4xl font-black mb-1 text-slate-800" id="result-score"></h2>
-            <p class="text-slate-500 font-medium mb-4" id="result-msg"></p>
-            
-            <!-- Wrong Answer Review Section -->
-            <div id="review-container" class="hidden mb-6">
-                <h3 class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-3 border-b pb-2">Review Wrong Answers</h3>
-                <div class="review-scroll space-y-3 pr-2" id="review-list"></div>
-            </div>
-
-            <button id="cert-btn" onclick="showCertificate()" class="hidden w-full bg-emerald-600 text-white font-bold py-4 rounded-xl shadow-lg mb-4 flex items-center justify-center gap-2">
-                <i class="fas fa-medal"></i> CLAIM MASTER BADGE
-            </button>
-            <button onclick="window.location.reload()" class="w-full bg-slate-100 text-slate-600 font-bold py-3 rounded-xl uppercase text-xs">Try Again</button>
+        <!-- Results -->
+        <div id="card-results" class="card p-10 text-center">
+            <div id="res-icon" class="mb-6"></div>
+            <h2 id="res-score" class="text-6xl font-black mb-2"></h2>
+            <p id="res-msg" class="text-slate-500 mb-8 font-bold"></p>
+            <button id="claim-badge" onclick="showBadge()" class="hidden w-full bg-emerald-600 text-white font-bold py-4 rounded-xl shadow-lg mb-4">CLAIM DIGITAL BADGE</button>
+            <button onclick="location.reload()" class="w-full bg-slate-100 text-slate-500 py-3 rounded-xl font-bold">RETRY</button>
         </div>
 
-        <!-- Nav -->
-        <div id="nav-footer" class="hidden p-6 bg-slate-50 border-t border-slate-100 flex justify-between gap-4">
-            <button onclick="prevCard()" class="flex-1 py-3 bg-white border rounded-xl font-bold text-slate-400">Back</button>
-            <button id="next-btn" onclick="nextCard()" class="flex-1 py-3 bg-blue-600 text-white rounded-xl font-bold shadow-md opacity-50 cursor-not-allowed" disabled>Next</button>
+        <!-- Footer Nav -->
+        <div id="footer-nav" class="hidden p-6 bg-slate-50 border-t flex justify-between gap-4">
+            <button id="prev-btn" onclick="prev()" class="flex-1 font-bold text-slate-400">Back</button>
+            <button id="next-btn" onclick="next()" class="flex-1 py-3 bg-blue-600 text-white rounded-xl font-bold opacity-50" disabled>Next</button>
         </div>
     </div>
 
-    <!-- Certificate Overlay -->
-    <div id="certificate" onclick="hideCertificate()">
-        <div class="cert-paper" onclick="event.stopPropagation()">
-            <div class="border-4 border-slate-100 p-6 relative">
-                <h2 style="font-family: 'Playfair Display', serif;" class="text-3xl mb-2">CERTIFICATE</h2>
-                <p class="uppercase tracking-widest text-slate-400 text-[10px] font-black mb-6">Official Grammar Master Badge</p>
-                <p class="text-slate-500 italic text-sm">Awarded to</p>
-                <h3 id="cert-name" class="text-2xl font-black my-4 text-blue-700 underline px-4 italic">Student</h3>
-                <p class="text-slate-600 text-sm px-4 leading-relaxed">For mastery of <strong>Comparative and Superlative Adjective</strong> patterns with a score of <span id="cert-score-text" class="font-bold text-emerald-600">0%</span>.</p>
-                <div class="mt-10 flex justify-between items-end">
-                    <div class="text-left"><p class="font-bold text-sm">April 22, 2026</p><p class="text-[10px] text-slate-400 font-bold uppercase">Issue Date</p></div>
-                    <div class="text-right"><i class="fas fa-award text-5xl text-yellow-400"></i><p class="font-black text-blue-900 text-[9px] italic uppercase">Grammar Master</p></div>
-                </div>
-            </div>
+    <!-- Badge Overlay -->
+    <div id="badge-modal" style="display: none;" class="fixed inset-0 bg-slate-900/95 z-50 flex items-center justify-center p-6" onclick="this.style.display='none'">
+        <div class="bg-white p-12 rounded-3xl text-center max-w-sm w-full border-8 border-slate-200" onclick="event.stopPropagation()">
+            <i class="fas fa-laptop-code text-7xl text-blue-500 mb-6"></i>
+            <h2 class="text-3xl font-black text-slate-900">DIGITAL GRAMMAR PRO</h2>
+            <p class="text-xs uppercase tracking-widest text-slate-400 font-bold mb-6">NRS Tech Certification</p>
+            <p class="text-slate-500 italic mb-2">Awarded to</p>
+            <h3 id="badge-name" class="text-2xl font-black text-blue-600 underline underline-offset-8 mb-6">Student</h3>
+            <p class="text-[10px] text-slate-400 font-bold uppercase">April 24, 2026 | Stockbridge Lab</p>
         </div>
     </div>
 
     <script>
-        const questions = [
-            { q: "Atlanta is ____ than Savannah.", opts: ["big", "bigger", "biggest"], a: 1 },
-            { q: "This computer is the ____ one in the class.", opts: ["fast", "faster", "fastest"], a: 2 },
-            { q: "My coffee is ____ than your tea.", opts: ["hot", "hotter", "hottest"], a: 1 },
-            { q: "A Ferrari is ____ than a bike.", opts: ["expensive", "more expensive", "most expensive"], a: 1 },
-            { q: "That building is the ____ in the city.", opts: ["tall", "taller", "tallest"], a: 2 },
-            { q: "English is ____ than Math.", opts: ["easy", "easier", "easiest"], a: 1 },
-            { q: "Rock music is ____ than classical music.", opts: ["good", "better", "best"], a: 1 },
-            { q: "That was the ____ movie I ever saw!", opts: ["bad", "worse", "worst"], a: 2 },
-            { q: "I need a ____ place to study.", opts: ["quiet", "quieter", "quietest"], a: 1 },
-            { q: "Gold is ____ than silver.", opts: ["heavy", "heavier", "heaviest"], a: 1 },
-            { q: "Health is ____ than money.", opts: ["important", "more important", "most important"], a: 1 },
-            { q: "She is the ____ student in my class.", opts: ["happy", "happier", "happiest"], a: 2 },
-            { q: "I am ____ today than I was Monday.", opts: ["tired", "more tired", "most tired"], a: 1 },
-            { q: "That was the ____ pizza ever!", opts: ["good", "better", "best"], a: 2 },
-            { q: "I drive ____ than my husband.", opts: ["more carefully", "most carefully", "carefuller"], a: 0 },
-            { q: "Anita sings ____ of all people in the choir.", opts: ["beautifully", "more beautifully", "the most beautifully"], a: 2 },
-            { q: "Max finished the homework ____ than me.", opts: ["fastest", "faster", "more fast"], a: 1 },
-            { q: "Rene speaks ____ of all the students.", opts: ["more fluently", "most fluently", "fluentest"], a: 1 }
+        const qs = [
+            { q: "Windows 11 is ____ than Windows 10.", o: ["newest", "newer", "more new"], a: 1 },
+            { q: "This computer lab is the ____ in the building.", o: ["busyest", "more busy", "busiest"], a: 2 },
+            { q: "My laptop is ____ than the desktop computer.", o: ["slowest", "slower", "more slow"], a: 1 },
+            { q: "Microsoft Word is ____ than Notepad.", o: ["usefuller", "more useful", "the most useful"], a: 1 },
+            { q: "Who is the ____ student in the lab today?", o: ["fastest", "faster", "more fast"], a: 0 },
+            { q: "Taking the test is ____ than practicing.", o: ["difficult", "difficultest", "more difficult"], a: 2 },
+            { q: "My password is ____ than yours.", o: ["longer", "more long", "the longest"], a: 0 },
+            { q: "This was the ____ exam of the week!", o: ["gooder", "better", "best"], a: 2 },
+            { q: "Typing on a keyboard is ____ than a phone.", o: ["easy", "more easy", "easier"], a: 2 },
+            { q: "Stockbridge is the ____ city I know.", o: ["good", "better", "best"], a: 2 },
+            { q: "The Internet is the ____ invention.", o: ["most amazing", "amazinger", "amazing"], a: 0 },
+            { q: "An Excel table is ____ than a Word table for math.", o: ["usefulest", "more useful", "useful"], a: 1 },
+            { q: "Downloading a file is ____ than uploading.", o: ["fastest", "faster", "more fast"], a: 1 },
+            { q: "The mouse is ____ than the keyboard.", o: ["smallest", "smaller", "more small"], a: 1 },
+            { q: "This screen is the ____ of all.", o: ["brightest", "brighter", "most bright"], a: 0 },
+            { q: "Your folder is ____ than mine.", o: ["messiest", "messier", "more messy"], a: 1 },
+            { q: "Northstar is the ____ way to learn tech.", o: ["goodest", "best", "better"], a: 1 },
+            { q: "A virus is the ____ thing for a computer.", o: ["worst", "worse", "badder"], a: 0 },
+            { q: "The monitor is ____ than the mouse.", o: ["most expensive", "more expensive", "expensiver"], a: 1 },
+            { q: "Learning tech is ____ than I thought!", o: ["excitinger", "most exciting", "more exciting"], a: 2 }
         ];
 
-        let currentStep = 0;
-        let studentAnswers = {};
+        let cur = 0, answers = {}, name = "";
 
-        function startAssessment() {
-            const name = document.getElementById('student-name').value;
-            if (!name) return alert("Please enter your name!");
-            document.getElementById('cert-name').innerText = name;
+        function startQuiz() {
+            name = document.getElementById('user-name').value;
+            if(!name) return alert("Please enter your name.");
+            document.getElementById('badge-name').innerText = name;
+            
             const space = document.getElementById('question-space');
-            questions.forEach((q, i) => {
+            qs.forEach((q, i) => {
                 const card = document.createElement('div');
-                card.id = `card-q${i + 1}`;
-                card.className = 'assessment-card p-8';
-                let html = `<span class="px-2 py-1 bg-blue-100 text-blue-700 text-[10px] font-black rounded uppercase">Question ${i+1}</span>`;
-                html += `<h3 class="text-xl font-bold text-slate-800 mt-4 mb-8">${q.q}</h3><div class="space-y-3">`;
-                q.opts.forEach((o, oi) => {
-                    html += `<button onclick="select(${i}, ${oi}, this)" class="opt-btn w-full p-4 border-2 border-slate-100 rounded-xl text-left font-bold transition-all"> ${o} </button>`;
-                });
-                card.innerHTML = html + `</div>`;
+                card.id = `q-${i+1}`; card.className = 'card p-10';
+                let opts = q.o.map((o, oi) => `<button onclick="sel(${i}, ${oi}, this)" class="btn-opt w-full p-5 border-2 rounded-xl text-left font-bold mb-4 hover:bg-slate-50 transition">${o}</button>`).join('');
+                card.innerHTML = `<p class="text-xs font-black text-blue-600 mb-2 uppercase">System Mission ${i+1} / 20</p><h3 class="text-2xl font-bold mb-8 text-slate-800">${q.q}</h3>${opts}`;
                 space.appendChild(card);
             });
-            document.getElementById('nav-footer').classList.remove('hidden');
-            nextCard();
+            document.getElementById('footer-nav').classList.remove('hidden');
+            next();
         }
 
-        function select(qi, val, btn) {
-            studentAnswers[qi] = val;
-            btn.parentElement.querySelectorAll('.opt-btn').forEach(b => b.classList.remove('selected', 'border-blue-600', 'bg-blue-50'));
-            btn.classList.add('selected', 'border-blue-600', 'bg-blue-50');
-            const n = document.getElementById('next-btn');
-            n.disabled = false; n.classList.remove('opacity-50', 'cursor-not-allowed');
+        function sel(qi, oi, btn) {
+            answers[qi] = oi;
+            btn.parentElement.querySelectorAll('.btn-opt').forEach(b => b.classList.remove('selected', 'border-blue-600', 'bg-blue-50'));
+            btn.classList.add('selected', 'border-blue-500', 'bg-blue-50');
+            document.getElementById('next-btn').disabled = false;
+            document.getElementById('next-btn').classList.remove('opacity-50');
         }
 
-        function nextCard() {
-            document.querySelectorAll('.assessment-card').forEach(c => c.classList.remove('active'));
-            currentStep++;
-            if (currentStep <= questions.length) {
-                document.getElementById(`card-q${currentStep}`).classList.add('active');
-                const n = document.getElementById('next-btn');
-                if (studentAnswers[currentStep-1] === undefined) { n.disabled = true; n.classList.add('opacity-50', 'cursor-not-allowed'); }
-                else { n.disabled = false; n.classList.remove('opacity-50', 'cursor-not-allowed'); }
+        function next() {
+            document.querySelectorAll('.card').forEach(c => c.classList.remove('active'));
+            cur++;
+            if(cur <= qs.length) {
+                document.getElementById(`q-${cur}`).classList.add('active');
+                if(answers[cur-1] === undefined) { 
+                    document.getElementById('next-btn').disabled = true; 
+                    document.getElementById('next-btn').classList.add('opacity-50');
+                }
             } else { finish(); }
-            document.getElementById('progress-bar').style.width = (currentStep/questions.length)*100 + "%";
         }
-
-        function prevCard() { if (currentStep > 1) { document.querySelectorAll('.assessment-card').forEach(c => c.classList.remove('active')); currentStep--; document.getElementById(`card-q${currentStep}`).classList.add('active'); } }
 
         function finish() {
-            let score = 0;
-            let reviewHtml = "";
-            let hasWrong = false;
-
-            questions.forEach((q, i) => { 
-                if(studentAnswers[i] === q.a) {
-                    score++; 
-                } else {
-                    hasWrong = true;
-                    reviewHtml += `
-                        <div class="p-3 bg-slate-50 rounded-lg border-l-4 border-red-500">
-                            <p class="text-xs font-bold text-slate-700 mb-1">${q.q.replace('____', '______')}</p>
-                            <p class="text-[10px] text-red-600">Your answer: <span class="font-bold">${q.opts[studentAnswers[i]]}</span></p>
-                            <p class="text-[10px] text-emerald-600">Correct answer: <span class="font-bold">${q.opts[q.a]}</span></p>
-                        </div>
-                    `;
-                }
-            });
-
-            const p = Math.round((score/questions.length)*100);
+            let s = 0; qs.forEach((q, i) => { if(answers[i] === q.a) s++; });
+            const p = Math.round((s/qs.length)*100);
             document.getElementById('card-results').classList.add('active');
-            document.getElementById('nav-footer').classList.add('hidden');
-            document.getElementById('result-score').innerText = `${score} / ${questions.length}`;
-            document.getElementById('cert-score-text').innerText = p + "%";
-            
-            const m = document.getElementById('result-msg');
-            const icon = document.getElementById('result-icon');
-            const cb = document.getElementById('cert-btn');
-            const reviewCont = document.getElementById('review-container');
-            const reviewList = document.getElementById('review-list');
-
-            if (hasWrong) {
-                reviewCont.classList.remove('hidden');
-                reviewList.innerHTML = reviewHtml;
+            document.getElementById('footer-nav').classList.add('hidden');
+            document.getElementById('res-score').innerText = `${s}/20`;
+            if(p >= 85) {
+                document.getElementById('claim-badge').classList.remove('hidden');
+                document.getElementById('res-msg').innerText = "SYSTEM ACCESS GRANTED: TECH MASTER.";
+                document.getElementById('res-icon').innerHTML = '<i class="fas fa-check-circle text-8xl text-emerald-500"></i>';
             } else {
-                reviewCont.classList.add('hidden');
-            }
-
-            if (p >= 75) { 
-                cb.classList.remove('hidden'); 
-                m.innerText = "Excellent! You are a Grammar Master."; 
-                icon.innerHTML = '<i class="fas fa-medal text-7xl text-yellow-500 animate-bounce"></i>'; 
-            } else { 
-                m.innerText = "Good job! You passed the lab."; 
-                icon.innerHTML = '<i class="fas fa-thumbs-up text-7xl text-blue-500"></i>'; 
+                document.getElementById('res-msg').innerText = "REBOOT & RETRY: REVISE GRAMMAR.";
+                document.getElementById('res-icon').innerHTML = '<i class="fas fa-rotate text-8xl text-slate-300"></i>';
             }
         }
-        function showCertificate() { document.getElementById('certificate').style.display = 'flex'; }
-        function hideCertificate() { document.getElementById('certificate').style.display = 'none'; }
+
+        function showBadge() { document.getElementById('badge-modal').style.display = 'flex'; }
     </script>
 </body>
 </html>
